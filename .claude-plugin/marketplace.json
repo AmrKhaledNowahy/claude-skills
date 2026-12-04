@@ -1,12 +1,16 @@
 {
   "name": "amr-elnowahy-skills",
-  "owner": { "name": "Amr Khaled Nowahy" },
+  "owner": {
+    "name": "Amr Khaled Nowahy"
+  },
   "plugins": [
     {
       "name": "amr-elnowahy-skills",
       "source": "./",
-      "description": "Spring Boot style, Angular + PrimeNG patterns, and project documentation skills.",
-      "author": { "name": "Amr Khaled Nowahy" }
+      "description": "Spring Boot style, Angular + PrimeNG patterns, project documentation, and web game development skills.",
+      "author": {
+        "name": "Amr Khaled Nowahy"
+      }
     }
   ]
 }

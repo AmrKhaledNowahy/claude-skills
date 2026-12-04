@@ -7,6 +7,7 @@ Reusable instructions that keep Claude's output consistent across projects.
 | `amr-elnowahy-springboot` | Structure, readability and comment style for Spring Boot backends. |
 | `frontend-primeng` | Angular 17+ and PrimeNG patterns: lazy tables, popovers, i18n keys, safe templates. |
 | `project-docs` | Short, structured Markdown for features, classes and READMEs. |
+| `web-game-dev` | Plan, build, test and polish small browser games; engine choice; sharing lessons between games. |
 
 ## Install
 
