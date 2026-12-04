@@ -30,6 +30,12 @@ await page.goto('https://example.com/games/x/');
 ## Determinism and replay
 Record (seed, inputs) and replay twice; final state must match exactly. Failure means physics reads wall-clock time or unseeded random.
 
+## Generated content
+Verify generated challenges or levels with the exact numbers that are stored. Rounding a stored solution for display changed the outcome in a chaotic collision game. Rank suggested shots by margin (how far the angle may be off and still score), not only by "it scores".
+
+## Reusable QA script
+Keep one script per game (domain lock from `file://` and a foreign origin, allowed-origin smoke, footer links and no-"AI" text, determinism of the built file, phone 4x CPU frame times, Computer turn time under throttle). A scripted test shot must really hand over the turn, or the bot step is not measured.
+
 ## Balance bot
 A script that plays many games with simple policies (random, greedy, best-of-N shots from the shot planner). Report: win rate per side, average shots/turns, stuck states, impossible levels. Fail the check if a challenge cannot be solved by the best bot.
 

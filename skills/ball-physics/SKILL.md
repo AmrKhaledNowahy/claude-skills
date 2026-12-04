@@ -37,6 +37,8 @@ Integrate with RK4 or small steps:
 - Keeper and wall are kinematic: reach test against the predicted trajectory, with reaction delay and a difficulty skill value.
 
 ## Tuning and tests
+- Calibrate against measured references (a video of a real break gives friction, table size and break speed); note what stays uncalibrated, such as cushion bounce and spin.
 - Tune against known references (a break shot, a bank, a 25 m free kick), not by feel alone.
 - Unit tests: energy never increases on collision, no tunnelling at max speed, deterministic replay, no NaN.
+- Disc games without spin: plan with ghost-striker geometry for each (piece, target) pair, direct and one-cushion banks by mirroring the target across the cushion, then verify every candidate with the real physics module. Time-slice the search (about 14 ms slices) so the UI never freezes.
 - A shot planner is a search over (angle, power, spin) running this same module headless; keep the module fast.
