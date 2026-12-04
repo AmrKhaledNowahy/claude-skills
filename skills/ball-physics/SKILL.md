@@ -1,0 +1,42 @@
+---
+name: ball-physics
+description: Write or tune ball and disc physics for browser games: pool, carom, air hockey or soccer-stars style flick games, and 3D ball flight with drag and spin curve (free kicks). Use when implementing collisions, friction, spin, cushions, pockets, ball flight or physics profiles.
+---
+
+# Ball physics for web games
+
+Own the physics when it is the product (see `web-game-dev` engine choice). Keep it a pure module (no DOM) so Node tests and bots can run it.
+
+## Loop
+- Fixed step (120 Hz is a good default) with an accumulator; render interpolates. Never use frame delta for physics.
+- Sub-step so a ball moves less than ~1/4 of its radius per step; otherwise use swept (time-of-impact) collision.
+- Resolve events in time order within a step: earliest collision first, then re-check.
+- Rest threshold: below a small speed set velocity to 0 so balls settle and shots end.
+- Seeded random only; same input must give the same result.
+
+## Table balls (pool, carom)
+- State per ball: position, velocity, angular velocity (3 axes: backspin/topspin, sidespin, roll).
+- Contact-point velocity = v + ω×r. If it is non-zero the ball **slides** (kinetic friction, mu about 0.2 on cloth) until it matches rolling, then it **rolls** (tiny rolling resistance). This one rule gives draw, follow and stun shots.
+- Ball-ball: impulse along the line of centres, restitution about 0.93-0.97; add small throw friction on the tangent so spin transfers.
+- Cushion: reflect the normal component with restitution about 0.7-0.85 (lower at high speed); sidespin changes the exit angle through tangential friction.
+- Pockets: capture when the centre is inside the mouth circle and speed allows; jaws are line/arc colliders.
+- Real sizes help tuning: pool ball 57 mm, carom ball 61.5 mm, table 2:1.
+- Provide two profiles (arcade / realistic) switchable at runtime; arcade has simpler friction, no throw.
+
+## Discs (soccer-stars style flicks)
+- Circles with mass; elastic collision with restitution about 0.9; per-step damping `v *= exp(-k*dt)` so motion stops cleanly.
+- Goal posts are static circles; walls reflect with restitution about 0.8. A flick is an impulse capped at a max power.
+- Turn ends when all speeds are under the rest threshold.
+
+## 3D ball flight (free kicks)
+Integrate with RK4 or small steps:
+`a = g + drag + magnus`
+- drag: `-(0.5 * rho * Cd * A / m) * |v| * v` (football rho 1.2, Cd about 0.25 at speed, 0.45 when slow, A=0.038 m2, m=0.43 kg).
+- magnus: `k * (omega x v)`; tune `k` so a good strike bends 2-4 m over 20 m. Spin axis comes from where the player aims on the ball (side = curl, low = dip, high = float).
+- Ground bounce: restitution about 0.6, rolling friction after; posts, crossbar and net as simple analytic shapes.
+- Keeper and wall are kinematic: reach test against the predicted trajectory, with reaction delay and a difficulty skill value.
+
+## Tuning and tests
+- Tune against known references (a break shot, a bank, a 25 m free kick), not by feel alone.
+- Unit tests: energy never increases on collision, no tunnelling at max speed, deterministic replay, no NaN.
+- A shot planner is a search over (angle, power, spin) running this same module headless; keep the module fast.

@@ -22,6 +22,7 @@ For small standalone browser games, one folder per game. Existing project conven
 - Everything client-side; user images or data never leave the device.
 
 ## 3. Physics checklist (ball games)
+Details and formulas: the `ball-physics` skill. Phone support: `references/mobile.md`. Testing: the `game-qa` skill.
 - Sub-step and use continuous collision for fast balls; cap speed; resolve in a stable order.
 - Separate friction: sliding, rolling, spin decay. Cushion/wall restitution depends on speed.
 - Provide a physics profile switch (arcade / realistic) once the realistic one exists.
@@ -31,7 +32,7 @@ For small standalone browser games, one folder per game. Existing project conven
 - Every action gets feedback: sound, motion, particles or camera. Charge, hit, success, foul/fail each get a distinct one.
 - Short screen shake and hit-pause on impact; ease motion; never snap the camera.
 - Aim guides and previews (trajectory, ghost ball) matter more than effects.
-- Sound: normalise loudness, vary repeated sounds slightly, volume scales with impact.
+- Audio starts after the first touch/click on mobile. Sound: normalise loudness, vary repeated sounds slightly, volume scales with impact.
 
 ## 5. Testing
 - Headless Chromium (Playwright): load page, assert no console errors, take a screenshot, perform a scripted input.
