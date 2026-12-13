@@ -10,6 +10,7 @@ Reusable instructions that keep Claude's output consistent across projects.
 | `web-game-dev` | Plan, build, test and polish small browser games; engine choice; sharing lessons between games. |
 | `ball-physics` | Pool, carom, flick-disc and 3D ball-flight physics: loop, friction, spin, collisions, tuning. |
 | `game-qa` | Headless playtests, mobile viewport and CPU slowdown, replays, balance bots. |
+| `session-organization` | Environments, orchestrator and sub-sessions, file ownership, branch naming and housekeeping for parallel Claude Code work. |
 
 ## Install
 
