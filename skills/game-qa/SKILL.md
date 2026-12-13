@@ -5,20 +5,20 @@ description: Test browser games headlessly: console errors, scripted input, scre
 
 # Game QA for web games
 
-Playwright is usually pre-installed in cloud sessions. Launch it with no options.
+A headless browser test tool is usually already available in cloud sessions. Launch it with default options.
 
 ## Smoke test (always)
-1. Open the build, wait 2-3 s. Collect `console` errors and `pageerror`.
+1. Open the build, wait 2-3 s. Collect console errors and uncaught page errors.
 2. Dismiss intro or help modals before input; check the canvas exists and is non-blank.
 3. Perform one real action (drag to aim, click to shoot) and wait for the outcome.
-4. Save a screenshot (use `deviceScaleFactor: 2` for ones a person will look at, 1 for your own checks) and look at it.
+4. Save a screenshot (device scale factor 2 for ones a person will look at, 1 for your own checks) and look at it.
 Pass = no errors, canvas present, action changed game state.
 
 ## Domain-locked builds
 A locked build shows only a blocked message when opened straight from disk. Test it as the real origin without deploying: in the test script, intercept requests to the real site origin and answer them with the built file, then open a page under that origin.
 
 ## Mobile
-- Context: `{viewport:{width:390,height:844}, isMobile:true, hasTouch:true, deviceScaleFactor:3}`; also test landscape (844x390).
+- Context: a 390 by 844 viewport with mobile and touch enabled and device scale factor 3; also test landscape (844 by 390).
 - Touch: the page's touchscreen tap; hold/drag via the browser's low-level touch events.
 - CPU slowdown: use the browser's CPU throttling emulation at 4x; measure frame times over 5 s; flag p95 above 33 ms.
 - Check: no horizontal scroll, controls reachable by thumb, no text under 12 px, safe-area padding, rotation keeps the game state.
@@ -30,7 +30,7 @@ Record (seed, inputs) and replay twice; final state must match exactly. Failure 
 Verify generated challenges or levels with the exact numbers that are stored. Rounding a stored solution for display changed the outcome in a chaotic collision game. Rank suggested shots by margin (how far the angle may be off and still score), not only by "it scores".
 
 ## Reusable QA script
-Keep one script per game (domain lock from `file://` and a foreign origin, allowed-origin smoke, footer links and no-"AI" text, determinism of the built file, phone 4x CPU frame times, Computer turn time under throttle). A scripted test shot must really hand over the turn, or the bot step is not measured.
+Keep one script per game (domain lock from disk and from a foreign origin, allowed-origin smoke, footer pages and no internal-term text, determinism of the built file, phone 4x CPU frame times, Computer turn time under throttle). A scripted test shot must really hand over the turn, or the bot step is not measured.
 
 ## Balance bot
 A script that plays many games with simple policies (random, greedy, best-of-N shots from the shot planner). Report: win rate per side, average shots/turns, stuck states, impossible levels. Fail the check if a challenge cannot be solved by the best bot.

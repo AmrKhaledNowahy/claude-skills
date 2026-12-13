@@ -5,7 +5,7 @@ description: Write or tune ball and disc physics for browser games: pool, carom,
 
 # Ball physics for web games
 
-Own the physics when it is the product (see `web-game-dev` engine choice). Keep it a pure module (no DOM) so Node tests and bots can run it.
+Own the physics when it is the product (see `web-game-dev` engine choice). Keep it a pure module (no DOM) so headless tests and bots can run it.
 
 ## Loop
 - Fixed step (120 Hz is a good default) with an accumulator; render interpolates. Never use frame delta for physics.
@@ -16,7 +16,7 @@ Own the physics when it is the product (see `web-game-dev` engine choice). Keep 
 
 ## Table balls (pool, carom)
 - State per ball: position, velocity, angular velocity (3 axes: backspin or topspin, sidespin, roll).
-- Contact-point velocity = v + ω×r. If it is non-zero the ball **slides** (kinetic friction, mu about 0.2 on cloth) until it matches rolling, then it **rolls** (tiny rolling resistance). This one rule gives draw, follow and stun shots.
+- Contact-point velocity is the linear velocity plus the spin velocity at the contact radius. If it is non-zero the ball **slides** (kinetic friction, mu about 0.2 on cloth) until it matches rolling, then it **rolls** (tiny rolling resistance). This one rule gives draw, follow and stun shots.
 - Ball-ball: impulse along the line of centres, restitution about 0.93-0.97; add small throw friction on the tangent so spin transfers.
 - Cushion: reflect the normal component with restitution about 0.7-0.85 (lower at high speed); sidespin changes the exit angle through tangential friction.
 - Pockets: capture when the centre is inside the mouth circle and speed allows; jaws are line or arc colliders.
