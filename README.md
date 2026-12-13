@@ -11,10 +11,10 @@ Reusable instructions that keep Claude's output consistent across projects.
 | `ball-physics` | Pool, carom, flick-disc and 3D ball-flight physics: loop, friction, spin, collisions, tuning. |
 | `game-qa` | Headless playtests, mobile viewport and CPU slowdown, replays, balance bots. |
 
-## Install
+## Getting started
 
-Add this plugin from the Claude plugin directory, or upload a single skill folder as a skill in Claude.
+Add this plugin from the Claude plugin directory, or add a single skill folder as a skill in Claude.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). Free to use, change and share; keep the copyright notice.
+MIT. See the LICENSE file. Free to use, change and share; keep the copyright notice.

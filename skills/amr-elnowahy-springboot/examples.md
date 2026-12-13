@@ -1,74 +1,24 @@
-# Before / after examples
+# Before and after patterns
 
 ## Guards first, happy path last
-```java
-// Before
-public void approve(Long id) {
-    Order o = repo.findById(id).orElse(null);
-    if (o != null) {
-        if (o.getStatus() == Status.PENDING) {
-            o.setStatus(Status.APPROVED);
-        }
-    }
-}
-
-// After
-@Transactional
-public void approve(Long id) {
-    Order order = repo.findById(id)
-            .orElseThrow(() -> new BaseException(ErrorCode.ORDER_NOT_FOUND));
-    if (order.getStatus() != Status.PENDING) {
-        throw new BaseException(ErrorCode.ORDER_NOT_PENDING);
-    }
-    order.setStatus(Status.APPROVED);
-}
-```
+- Before: load the entity with a null fallback, then nest `if` blocks for "found" and "pending" before changing the status.
+- After: the service method is transactional; load the entity or throw a not-found `BaseException`; throw a not-pending `BaseException` if the status is wrong; then change the status as the last line.
 
 ## Enum behavior instead of if/else chains
-```java
-// Before
-if (type.equals("GOLD")) rate = 0.2; else if (type.equals("SILVER")) rate = 0.1; else rate = 0;
-
-// After
-enum Tier {
-    GOLD(new BigDecimal("0.20")), SILVER(new BigDecimal("0.10")), BASIC(BigDecimal.ZERO);
-    private final BigDecimal discountRate;
-    Tier(BigDecimal discountRate) { this.discountRate = discountRate; }
-    BigDecimal discountRate() { return discountRate; }
-}
-```
+- Before: a chain comparing a type string to "GOLD", "SILVER" and so on, assigning a rate in each branch.
+- After: an enum `Tier` whose constants (GOLD, SILVER, BASIC) each hold a `BigDecimal` discount rate, read through one accessor.
 
 ## Named predicate instead of long condition
-```java
-// Before
-if (r.getStatus() == Status.PENDING && r.getDate().isBefore(today) && !r.isHidden()) { ... }
-
-// After
-if (isPendingAndOverdue(r, today)) { ... }
-```
+- Before: one `if` joining status, date and hidden-flag checks with `&&`.
+- After: a private method named for the meaning, such as `isPendingAndOverdue`, taking the entity and today's date.
 
 ## Parameter object instead of many parameters
-```java
-// Before
-search(String name, String status, LocalDate from, LocalDate to, int page, int size)
-
-// After
-search(SearchRequest request, Pageable pageable)
-```
+- Before: a search method with name, status, from, to, page and size parameters.
+- After: a search method taking a `SearchRequest` and a `Pageable`.
 
 ## Do not swallow exceptions
-```java
-// Before
-try { send(msg); } catch (Exception e) { }
-
-// After
-try { send(msg); }
-catch (IOException e) { throw new BaseException(ErrorCode.SEND_FAILED, e); }
-```
+- Before: a try block around a send call with an empty catch for `Exception`.
+- After: catch the specific `IOException` and rethrow a `BaseException` with the send-failed code, keeping the cause.
 
 ## Test name and ticket tag
-```java
-@Test
-@DisplayName("PROJ-123")
-void approve_whenAlreadyApproved_throwsBaseException() { ... }
-```
+- Put the ticket in `@DisplayName` (for example "PROJ-123") and name the method `approve_whenAlreadyApproved_throwsBaseException`.

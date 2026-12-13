@@ -15,24 +15,24 @@ Own the physics when it is the product (see `web-game-dev` engine choice). Keep 
 - Seeded random only; same input must give the same result.
 
 ## Table balls (pool, carom)
-- State per ball: position, velocity, angular velocity (3 axes: backspin/topspin, sidespin, roll).
+- State per ball: position, velocity, angular velocity (3 axes: backspin or topspin, sidespin, roll).
 - Contact-point velocity = v + ω×r. If it is non-zero the ball **slides** (kinetic friction, mu about 0.2 on cloth) until it matches rolling, then it **rolls** (tiny rolling resistance). This one rule gives draw, follow and stun shots.
 - Ball-ball: impulse along the line of centres, restitution about 0.93-0.97; add small throw friction on the tangent so spin transfers.
 - Cushion: reflect the normal component with restitution about 0.7-0.85 (lower at high speed); sidespin changes the exit angle through tangential friction.
-- Pockets: capture when the centre is inside the mouth circle and speed allows; jaws are line/arc colliders.
-- Real sizes help tuning: pool ball 57 mm, carom ball 61.5 mm, table 2:1.
+- Pockets: capture when the centre is inside the mouth circle and speed allows; jaws are line or arc colliders.
+- Real sizes help tuning: pool ball 57 mm, carom ball 61.5 mm, table twice as long as wide.
 - Provide two profiles (arcade / realistic) switchable at runtime; arcade has simpler friction, no throw.
 
 ## Discs (soccer-stars style flicks)
-- Circles with mass; elastic collision with restitution about 0.9; per-step damping `v *= exp(-k*dt)` so motion stops cleanly.
+- Circles with mass; elastic collision with restitution about 0.9; per-step exponential velocity damping so motion stops cleanly.
 - Goal posts are static circles; walls reflect with restitution about 0.8. A flick is an impulse capped at a max power.
 - Turn ends when all speeds are under the rest threshold.
 
 ## 3D ball flight (free kicks)
 Integrate with RK4 or small steps:
-`a = g + drag + magnus`
-- drag: `-(0.5 * rho * Cd * A / m) * |v| * v` (football rho 1.2, Cd about 0.25 at speed, 0.45 when slow, A=0.038 m2, m=0.43 kg).
-- magnus: `k * (omega x v)`; tune `k` so a good strike bends 2-4 m over 20 m. Spin axis comes from where the player aims on the ball (side = curl, low = dip, high = float).
+acceleration = gravity + drag + magnus.
+- drag: opposes velocity, scaled by half the air density times the drag coefficient times the cross-section area, divided by mass, times speed (football: air density 1.2, drag coefficient about 0.25 at speed and 0.45 when slow, area 0.038 square metres, mass 0.43 kg).
+- magnus: a constant times the cross product of spin and velocity; tune the constant so a good strike bends 2-4 m over 20 m. Spin axis comes from where the player aims on the ball (side = curl, low = dip, high = float).
 - Ground bounce: restitution about 0.6, rolling friction after; posts, crossbar and net as simple analytic shapes.
 - Keeper and wall are kinematic: reach test against the predicted trajectory, with reaction delay and a difficulty skill value.
 

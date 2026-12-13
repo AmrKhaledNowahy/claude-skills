@@ -8,9 +8,9 @@ description: Code structure, readability and comment style for Spring Boot backe
 Existing project conventions win; follow them where they differ.
 
 ## Service structure
-- New services: bare interface + `impl/XxxServiceImpl` (interface has no Javadoc, one blank line between methods). If the project's existing services are plain classes, match the project.
+- New services: bare interface + `XxxServiceImpl` in an impl package (interface has no Javadoc, one blank line between methods). If the project's existing services are plain classes, match the project.
 - Class order: annotations (`@Service @RequiredArgsConstructor`, logger only if used), constants, `final` dependencies, public `@Override` methods, private helpers.
-- Over ~150 lines of helpers, group them with `//region <name>` ... `//endregion <name>`.
+- Over ~150 lines of helpers, group them with named region comment markers.
 - Target: public method <= 25 lines, class <= 250 lines. Split steps into named private helpers (validate, resolve, build, map).
 - Helpers are small and single-purpose. Build boolean conditions from named predicates (`isPendingAndVisibleToday`), not long inline expressions.
 
@@ -18,17 +18,17 @@ Existing project conventions win; follow them where they differ.
 - Guards first, throw early, happy path last. Max 2 nesting levels.
 - No lambdas longer than 3 lines; extract a named method.
 - Constants for repeated or meaningful literals.
-- Entities via `.builder()`; mapping in a mapper or a `toResponse` helper, never inline in the flow.
-- Errors: `BaseException(ErrorCode.X)`; `orElseThrow(() -> new BaseException(...))`.
+- Entities via the Lombok builder; mapping in a mapper or a `toResponse` helper, never inline in the flow.
+- Errors: `BaseException` carrying an `ErrorCode` value; `orElseThrow` with a supplier that creates a `BaseException`.
 - `@Transactional` on every public service method; `readOnly = true` for reads; `REQUIRES_NEW` only with a stated reason.
 - One style per file for `var` vs explicit types: follow the project.
 - Clean formatting: single blank lines, no stray spaces before commas, no unused imports or return types.
 
 ## Libraries and types
-- Lombok everywhere it removes boilerplate: `@RequiredArgsConstructor`, `@Builder`, `@Getter/@Setter` or `@Data` on DTOs, a logger annotation. No hand-written getters, setters or constructors.
+- Lombok everywhere it removes boilerplate: `@RequiredArgsConstructor`, `@Builder`, `@Getter` and `@Setter`, or `@Data` on DTOs, a logger annotation. No hand-written getters, setters or constructors.
 - MapStruct for all entity <-> DTO mapping (`@Mapper(componentModel = "spring")`); no manual mapping helpers when a mapper fits.
-- DTOs: use `@FieldDefaults(level = AccessLevel.PRIVATE)` so `private` is not repeated on every field.
-- Enums over string/int constants and flags. Put behavior on the enum (static helpers like `requiresRating`, abstract or per-constant methods) instead of `if/else` chains on the value.
+- DTOs: use `@FieldDefaults` set to private level so `private` is not repeated on every field.
+- Enums over string or int constants and flags. Put behavior on the enum (static helpers like `requiresRating`, abstract or per-constant methods) instead of `if/else` chains on the value.
 - Use a design pattern when it removes branching or duplication and makes the code easier to read: Strategy (enum or bean map instead of `switch`/`if` chains), Factory, Builder, Template Method. Do not add a pattern for a single case; state the pattern in one line when applying it.
 
 ## Controllers
@@ -41,11 +41,11 @@ Existing project conventions win; follow them where they differ.
 - Projections or DTO interfaces for read-only lists; `@EntityGraph` or `join fetch` against N+1; `Pageable` for lists.
 
 ## Exceptions
-- `ErrorCode` enum holds code, HTTP status and message key; throw `BaseException(ErrorCode.X)`.
+- `ErrorCode` enum holds code, HTTP status and message key; throw a `BaseException` with the matching code.
 - One `@RestControllerAdvice` maps exceptions to the standard error body.
 
 ## Logging
-- Parameterized messages (`log.info("x {}", id)`), never concatenation; none inside tight loops.
+- Parameterized messages (placeholders, not concatenation), none inside tight loops.
 - Never log secrets or PII (tokens, passwords, emails, national IDs); log ids.
 - Levels: ERROR needs action, WARN unexpected but recoverable, INFO business events, DEBUG diagnostics. Log an exception once, at the handler.
 - Minimal: only where an operator needs it; no entry/exit logs.
@@ -56,18 +56,18 @@ Existing project conventions win; follow them where they differ.
 
 ## Testing
 - Services: Mockito unit tests (`MockitoExtension`, AssertJ). Controllers: `@WebMvcTest`. Repositories: `@DataJpaTest` or Testcontainers.
-- Method names: `method_condition_expected` (e.g. `approve_whenAlreadyApproved_throwsBaseException`).
+- Method names: `method_condition_expected` (for example approve, when already approved, throws BaseException, joined by underscores).
 - Put the Jira ticket and any test-case ticket in the test (`@Tag`/`@DisplayName` or a Javadoc line) when provided.
-- Traceability: keep one MD per feature at `docs/tests/<feature>.md` with a table, updated whenever tests change:
+- Traceability: keep one Markdown file per feature in the docs tests folder, with a table, updated whenever tests change:
 
   | Behavior | Test class#method | Layer | Jira | Test-case ticket |
   |---|---|---|---|---|
 
 ## Java practices
-- Immutability: `final` fields; records for immutable value objects/DTOs where Lombok adds nothing; return unmodifiable collections (`List.of`, `toList()`).
+- Immutability: `final` fields; records for immutable value objects/DTOs where Lombok adds nothing; return unmodifiable collections (immutable list factories).
 - Streams for transforms only, no side effects; a plain loop when it reads simpler. Use a `Map` lookup instead of nested loops.
 - Money: `BigDecimal` (never `double`) with explicit scale and `RoundingMode`.
-- Time: `java.time`; store `Instant`/UTC; inject a `Clock` so time is testable.
+- Time: the Java time API; store `Instant`/UTC; inject a `Clock` so time is testable.
 
 ## Persistence and API
 - Never expose entities in the API; map to Response DTOs.
@@ -87,13 +87,13 @@ Existing project conventions win; follow them where they differ.
 
 ## Comments
 - Javadoc on a public/complex method states the rule or contract: inputs, guarantees, side effects. Not a restatement of the name.
-- Inline `//` goes directly above a non-obvious step and explains WHY (ordering reason, defense in depth, side effect like "verifies AND consumes").
+- Inline line comments go directly above a non-obvious step and explains WHY (ordering reason, defense in depth, side effect like "verifies AND consumes").
 - Ticket or flag tags where relevant (for example `PROJ-123` on a feature flag).
 - No comments on trivial code. Plain wording, no decoration.
 
 ## Naming and design
-- Intent-revealing names, no abbreviations. Classes are nouns, methods are verbs, booleans start with `is/has/can`.
-- No `Manager`/`Helper`/`Util` dumping grounds; name the class after its single job.
+- Intent-revealing names, no abbreviations. Classes are nouns, methods are verbs, booleans start with is, has or can.
+- No `Manager`, `Helper` or `Util` dumping grounds; name the class after its single job.
 - One responsibility per class; depend on interfaces; composition over inheritance; constructor injection only; no static mutable state.
 
 ## Dead code and duplication
@@ -112,6 +112,6 @@ Flag and fix before finishing: long method, god class, feature envy (a method us
 
 ## Before finishing
 - Re-read the diff against the rules above; split anything over the size targets.
-- Checklist: names clear, no unused imports/code, no secrets or PII in logs, errors via `ErrorCode`, `@Transactional` set, tests added or updated (with ticket tags and the `docs/tests/<feature>.md` row), formatting clean.
+- Checklist: names clear, no unused imports/code, no secrets or PII in logs, errors via `ErrorCode`, `@Transactional` set, tests added or updated (with ticket tags and that feature's traceability row), formatting clean.
 - Say how to validate with the project's real commands; never claim tests passed unless run.
-- Short before/after patterns: see [examples.md](examples.md).
+- Short before and after patterns: see the examples file in this skill folder.
