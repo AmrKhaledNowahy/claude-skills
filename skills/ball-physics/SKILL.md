@@ -5,18 +5,18 @@ description: Write or tune ball and disc physics for browser games: pool, carom,
 
 # Ball physics for web games
 
-Own the physics when it is the product (see `web-game-dev` engine choice). Keep it a pure module (no DOM) so headless tests and bots can run it.
+Own the physics when it is the product (see the engine choice section of the web game skill). Keep it a pure module (no page or rendering access) so headless tests and bots can run it.
 
 ## Loop
 - Fixed step (120 Hz is a good default) with an accumulator; render interpolates. Never use frame delta for physics.
-- Sub-step so a ball moves less than ~1/4 of its radius per step; otherwise use swept (time-of-impact) collision.
+- Sub-step so a ball moves less than a quarter of its radius per step; otherwise use swept (time-of-impact) collision.
 - Resolve events in time order within a step: earliest collision first, then re-check.
 - Rest threshold: below a small speed set velocity to 0 so balls settle and shots end.
 - Seeded random only; same input must give the same result.
 
 ## Table balls (pool, carom)
 - State per ball: position, velocity, angular velocity (3 axes: backspin or topspin, sidespin, roll).
-- Contact-point velocity is the linear velocity plus the spin velocity at the contact radius. If it is non-zero the ball **slides** (kinetic friction, mu about 0.2 on cloth) until it matches rolling, then it **rolls** (tiny rolling resistance). This one rule gives draw, follow and stun shots.
+- Contact-point velocity is the linear velocity plus the spin velocity at the contact radius. If it is non-zero the ball slides (kinetic friction, coefficient about 0.2 on cloth) until it matches rolling, then it rolls (tiny rolling resistance). This one rule gives draw, follow and stun shots.
 - Ball-ball: impulse along the line of centres, restitution about 0.93-0.97; add small throw friction on the tangent so spin transfers.
 - Cushion: reflect the normal component with restitution about 0.7-0.85 (lower at high speed); sidespin changes the exit angle through tangential friction.
 - Pockets: capture when the centre is inside the mouth circle and speed allows; jaws are line or arc colliders.
@@ -29,7 +29,7 @@ Own the physics when it is the product (see `web-game-dev` engine choice). Keep 
 - Turn ends when all speeds are under the rest threshold.
 
 ## 3D ball flight (free kicks)
-Integrate with RK4 or small steps:
+Integrate with a fourth-order Runge-Kutta method or small steps:
 acceleration = gravity + drag + magnus.
 - drag: opposes velocity, scaled by half the air density times the drag coefficient times the cross-section area, divided by mass, times speed (football: air density 1.2, drag coefficient about 0.25 at speed and 0.45 when slow, area 0.038 square metres, mass 0.43 kg).
 - magnus: a constant times the cross product of spin and velocity; tune the constant so a good strike bends 2-4 m over 20 m. Spin axis comes from where the player aims on the ball (side = curl, low = dip, high = float).
