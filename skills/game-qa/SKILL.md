@@ -5,7 +5,7 @@ description: Test browser games headlessly: console errors, scripted input, scre
 
 # Game QA for web games
 
-Playwright is usually pre-installed in cloud sessions (`require('playwright')`). Launch with no options.
+Playwright is usually pre-installed in cloud sessions. Launch it with no options.
 
 ## Smoke test (always)
 1. Open the build, wait 2-3 s. Collect `console` errors and `pageerror`.
@@ -15,17 +15,12 @@ Playwright is usually pre-installed in cloud sessions (`require('playwright')`).
 Pass = no errors, canvas present, action changed game state.
 
 ## Domain-locked builds
-A build locked to a domain shows only a blocked message from `file://`. Test it as the real origin without deploying:
-```js
-// origin = the real site origin the build is locked to
-await page.route(origin + '/**', r => r.fulfill({contentType:'text/html', body: fs.readFileSync('dist/game/index.html')}));
-await page.goto(origin + '/games/x/');
-```
+A locked build shows only a blocked message when opened straight from disk. Test it as the real origin without deploying: in the test script, intercept requests to the real site origin and answer them with the built file, then open a page under that origin.
 
 ## Mobile
 - Context: `{viewport:{width:390,height:844}, isMobile:true, hasTouch:true, deviceScaleFactor:3}`; also test landscape (844x390).
-- Touch: `page.touchscreen.tap(x,y)`; hold/drag via CDP `Input.dispatchTouchEvent`.
-- CPU slowdown: `const c = await ctx.newCDPSession(page); await c.send('Emulation.setCPUThrottlingRate',{rate:4})`; measure frame times with `requestAnimationFrame` over 5 s; flag p95 above 33 ms.
+- Touch: the page's touchscreen tap; hold/drag via the browser's low-level touch events.
+- CPU slowdown: use the browser's CPU throttling emulation at 4x; measure frame times over 5 s; flag p95 above 33 ms.
 - Check: no horizontal scroll, controls reachable by thumb, no text under 12 px, safe-area padding, rotation keeps the game state.
 
 ## Determinism and replay
