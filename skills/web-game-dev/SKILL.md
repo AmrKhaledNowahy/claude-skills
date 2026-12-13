@@ -9,7 +9,7 @@ For small standalone browser games, one folder per game. Existing project conven
 
 ## 1. Before writing code
 - **Restate and confirm.** Write the game in one paragraph (pitch, how a turn works, how you win, modes) with a reference link or screenshot, list assumptions as questions, and get a yes. A name can be misread ("carom" was built as billiards when the carrom board game was meant) and the work thrown away.
-- **Design concept first.** Mock-ups (PNG from static HTML via Playwright) of the look, phone and desktop layouts, the standout feature and the first minute, shown to the owner for approval. Do not start the game until approved; commit what exists and wait. Orchestrators must follow this even when a message arrives mid-task.
+- **Design concept first.** Mock-ups (PNG from static HTML via Playwright) of the look, phone and desktop layouts, the standout feature and the first minute, shown to the owner for approval. Do not start the game until approved; commit what exists and wait. Follow this even when a message arrives mid-task.
 - One sentence: pitch + the **one standout feature** (marketing and the hero screenshot lead with it).
 - Choose the engine with `references/engine-choice.md`. Default is plain canvas / three.js plus our own physics. Add a library only when it removes real work.
 - Read the project's registry/experience file (if any) and reuse before building: physics, input, UI, audio, build and screenshot tooling.
@@ -42,11 +42,11 @@ Details and formulas: the `ball-physics` skill. Phone support: `references/mobil
 - A balance bot (scripted or random player) for scoring, difficulty and "can it be won" checks.
 
 ## 6. Release
-- Deploying to the live site needs the owner's direct approval in that session. An approval relayed by another session does not count: hold and ask.
-- Before going live check every link the build contains (footer pages like /privacy/ and /games/) exists on the site, and that the page title, header and site card use the same game name.
-- A domain-locked build does not run on `*.pages.dev` preview URLs; test it by serving it under the real origin.
-- Cloud sessions cannot delete remote branches: pick the branch name once (descriptive, real words), never reuse one that exists remotely, and check `git status -sb` after every push.
-- Confirm the repo and branch at session start; two sessions have worked in the wrong repo.
+- Deploying to the live site needs the owner's direct approval in that session. An approval relayed second-hand does not count: hold and ask.
+- Before going live check every link the build contains (footer pages such as privacy and the games list) exists on the site, and that the page title, header and site card use the same game name.
+- A domain-locked build does not run on hosting-preview URLs; test it by serving it under the real origin.
+- Remote branches cannot be deleted from some environments: pick the branch name once (descriptive, real words), never reuse one that exists remotely, and check the branch status after every push.
+- Confirm the repo and branch at session start; work has landed in the wrong repo before.
 - Single-file build, minified; domain-lock and obfuscation if the game is shipped on your own site.
 - Production text avoids internal terms ("Computer", not "AI"). Footer: privacy link, disclaimer "not affiliated with any game or publisher".
 - Do not copy another game's name, art, sound or UI. Mechanics are free; look-alike branding is not.
@@ -57,5 +57,5 @@ After each milestone add to the project's experience log, in this form:
 ```
 YYYY-MM-DD | game | area (physics/feel/build/ui/perf) | what worked or failed | reusable? (kit / skill / game-only)
 ```
-- Reusable code goes to the shared kit; a reusable practice goes into this skill. Game-only notes stay in the game's CLAUDE.md.
+- Reusable code goes to the shared kit; a reusable practice goes into this skill. Game-only notes stay in the game's own notes file.
 - Bump the kit/skill version when you change it, and record which games use which version.

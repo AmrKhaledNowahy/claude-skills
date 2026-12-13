@@ -13,16 +13,7 @@ Reusable instructions that keep Claude's output consistent across projects.
 
 ## Install
 
-**Claude Code (plugin):**
-
-```
-/plugin marketplace add AmrKhaledNowahy/claude-skills
-/plugin install amr-skills@amr-skills
-```
-
-**Claude Code (manual):** copy any folder from `skills/` into `~/.claude/skills/`.
-
-**Claude.ai:** zip a skill folder (for example `skills/project-docs`) and upload it under Settings, Capabilities, Skills.
+Add this plugin from the Claude plugin directory, or upload a single skill folder as a skill in Claude.
 
 ## License
 

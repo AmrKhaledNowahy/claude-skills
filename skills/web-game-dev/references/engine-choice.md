@@ -1,6 +1,6 @@
 # Choosing an engine or library (browser games)
 
-Decide per game; write the decision and reason in the game's CLAUDE.md. Re-check versions before adopting, as this space moves fast.
+Decide per game; write the decision and reason in the game's notes file. Re-check versions before adopting, as this space moves fast.
 
 | Need | Pick | Why / limits |
 |---|---|---|

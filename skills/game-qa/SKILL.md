@@ -17,8 +17,9 @@ Pass = no errors, canvas present, action changed game state.
 ## Domain-locked builds
 A build locked to a domain shows only a blocked message from `file://`. Test it as the real origin without deploying:
 ```js
-await page.route('https://example.com/**', r => r.fulfill({contentType:'text/html', body: fs.readFileSync('dist/game/index.html')}));
-await page.goto('https://example.com/games/x/');
+// origin = the real site origin the build is locked to
+await page.route(origin + '/**', r => r.fulfill({contentType:'text/html', body: fs.readFileSync('dist/game/index.html')}));
+await page.goto(origin + '/games/x/');
 ```
 
 ## Mobile

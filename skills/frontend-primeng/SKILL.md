@@ -14,7 +14,7 @@ description: Angular 17+ / PrimeNG patterns - p-table lazy loading, p-popover, p
 - Split content into semantic keys and compose structure in the HTML template.
 
 ## Angular 17+ templates
-- `@` must be escaped as `&#64;` in `.html` templates. In JSON translation values it stays `@`.
+- A literal at-sign in an Angular 17+ template must be written as its HTML entity (decimal code 64), because the symbol starts a control-flow block. In JSON translation values it stays a plain at-sign.
 
 ## PrimeNG p-message
 Content is a flex row by default. For multi-line content:
@@ -53,7 +53,7 @@ Golden rule: `[lazy]="true"` + `(onLazyLoad)` is the single source of truth for 
 Never alongside onLazyLoad:
 - `(onPage)="pageChange($event)"` (double call)
 - `[first]="first"` (`Table.ngOnChanges` emits `onLazyLoad` when `first` changes and lazy)
-- `this.dt.first = 0` via `@ViewChild` (triggers `ngOnChanges`, second `onLazyLoad`)
+- setting `first` to 0 on a ViewChild table reference (triggers `ngOnChanges`, second `onLazyLoad`)
 
 Correct template:
 ```html
@@ -61,7 +61,7 @@ Correct template:
   [rows]="rows" [totalRecords]="totalRecords" [paginator]="true"
   [rowsPerPageOptions]="[5, 10, 20]">
 ```
-No `[first]`, no `(onPage)`, no `#dt` ViewChild.
+No `[first]`, no `(onPage)`, no ViewChild table reference.
 
 Search: Subject + debounce, not per keystroke:
 ```typescript
